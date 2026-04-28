@@ -22,14 +22,23 @@ from typing import Optional
 import cvxpy as cp
 import numpy as np
 import pandas as pd
-from cuopt.linear_programming.problem import (
-    CONTINUOUS,
-    INTEGER,
-    MAXIMIZE,
-    MINIMIZE,
-    Problem,
-)
-from cuopt.linear_programming.solver_settings import SolverSettings
+try:
+    from cuopt.linear_programming.problem import (
+        CONTINUOUS,
+        INTEGER,
+        MAXIMIZE,
+        MINIMIZE,
+        Problem,
+    )
+    from cuopt.linear_programming.solver_settings import SolverSettings
+except ImportError:
+    # On Windows or without cuopt installed
+    CONTINUOUS = None
+    INTEGER = None
+    MAXIMIZE = None
+    MINIMIZE = None
+    Problem = None
+    SolverSettings = None
 
 from . import base_optimizer
 from . import cvar_utils
@@ -1072,9 +1081,9 @@ class CVaR(base_optimizer.BaseOptimizer):
         # Print setup time based on solver type
         if hasattr(self, "set_up_time"):
             print(f"Setup Time:          {self.set_up_time:.4f} seconds")
-        if hasattr(self, "cvxpy_api_overhead"):
+        if getattr(self, "cvxpy_api_overhead", None) is not None:
             print(f"CVXPY API Overhead:  {self.cvxpy_api_overhead:.4f} seconds")
-        if hasattr(self, "cuopt_api_overhead"):
+        if getattr(self, "cuopt_api_overhead", None) is not None:
             print(f"cuOpt API Overhead:  {self.cuopt_api_overhead:.4f} seconds")
         print(f"Solve Time:          {solve_time:.4f} seconds")
 
